@@ -3502,10 +3502,10 @@ function viewHWZ(m){
 
 /* ---------- Strahlenschutz und Anwendungen ---------- */
 const AAA=[['Radioaktive Präparate fasst man nur mit einer langen Zange an.','Abstand'],['Das Präparat steht am anderen Ende des Tisches.','Abstand'],['Nach einem Unfall müssen alle Schaulustigen weit zurückbleiben.','Abstand'],
- ['Beim Röntgen steht das Personal hinter einer Schutzwand.','Abschirmung'],['Radioaktive Stoffe werden in Behältern aus Blei aufbewahrt.','Abschirmung'],['Ein Kernkraftwerk hat eine dicke Hülle aus Stahl und Beton.','Abschirmung'],
+ ['Beim Röntgen steht das Personal hinter einer Schutzwand.','Abschirmung'],['Eine Gammastrahlenquelle wird in einem abgeschirmten Bleibehälter aufbewahrt.','Abschirmung'],['Dicke Betonwände um den Reaktor schwächen die Strahlung ab.','Abschirmung'],
  ['Nach dem Versuch wird das Präparat sofort wieder weggeräumt.','Aufenthaltsdauer'],['Arbeiter wechseln sich ab, damit jeder nur kurz im Strahlenbereich ist.','Aufenthaltsdauer'],['Die Röntgenaufnahme dauert nur einen Bruchteil einer Sekunde.','Aufenthaltsdauer']];
 const ANW=[['Altersbestimmung','Mit Kohlenstoff-14 kann man herausfinden, wie alt Knochen oder Holz sind.'],['Strahlentherapie','Gezielte Strahlung zerstört Krebszellen im Körper.'],['Sterilisation','Spritzen und Verbände werden mit Gammastrahlung keimfrei gemacht.'],
- ['Rauchmelder','Ein schwacher Alphastrahler merkt, wenn Rauch in der Luft ist.'],['Kernkraftwerk','Die Wärme aus der Kernspaltung wird in elektrische Energie umgewandelt.'],['Nuklearmedizin','Schwach radioaktive Stoffe zeigen, wie gut ein Organ arbeitet.']];
+ ['Ionisationsrauchmelder','Alphastrahlung ermöglicht einen kleinen elektrischen Strom in der Messkammer. Gelangt Rauch hinein, sinkt der Strom und der Alarm löst aus.'],['Kernkraftwerk','Die Wärme aus der Kernspaltung wird in elektrische Energie umgewandelt.'],['nuklearmedizinische Diagnostik','Schwach radioaktive Stoffe zeigen, wie gut ein Organ arbeitet.']];
 function viewSchutz(m){
   sheetView(m,{id:'ab-schutz',heading:'Strahlenschutz und Anwendungen',sub:'Kernphysik · Arbeitsblatt',title:'Strahlenschutz und Nutzen der Radioaktivität',file:'Strahlenschutz',
    panel:`<div class="g"><b>Aufgaben</b>
@@ -3515,10 +3515,10 @@ function viewSchutz(m){
     <label class="ck"><input type="checkbox" id="o-t4" checked> Natürliche Strahlung</label></div>`,
    render(o,sol,r){let nr=0,h='';
     if(o.t1)h+=task(++nr,'Welche Schutzregel wird hier angewendet? Kreuze an.',`<div style="margin-bottom:8px">Die drei A des Strahlenschutzes: <b>Abstand</b> halten, <b>Abschirmung</b> verwenden, <b>Aufenthaltsdauer</b> kurz halten.</div>`+xTable(shuffle(AAA,r).slice(0,6),['Abstand','Abschirmung','Aufenthaltsdauer'],sol,'Situation'));
-    if(o.t2)h+=task(++nr,'Wofür nutzt man Radioaktivität? Trage den passenden Buchstaben ein.',matchTable(shuffle(ANW,r).slice(0,5),sol,r).replace('<th>Begriff</th>','<th>Anwendung</th>'));
+    if(o.t2)h+=task(++nr,'Wofür nutzt man radioaktive Stoffe, ionisierende Strahlung und Kernspaltung? Trage den passenden Buchstaben ein.',matchTable(shuffle(ANW,r).slice(0,5),sol,r).replace('<th>Begriff</th>','<th>Anwendung</th>'));
     if(o.t3){const st=['Kernenergie','Wärme','Bewegungsenergie','elektrische Energie'],dev=['Reaktor','Dampferzeuger und Turbine','Generator'];
-      h+=task(++nr,'Ergänze die Energieumwandlung im Kernkraftwerk.',`<div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap">${st.map((x,i)=>`<div style="flex:1;border:1.6px solid #000;border-radius:8px;height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px">${i===0?x:sol?`<span class="sv">${x}</span>`:''}</div>${i<3?`<div style="flex:none;text-align:center;font-size:11px;width:70px">→<br>${dev[i]}</div>`:''}`).join('')}</div><div class="bank">elektrische Energie · Wärme · Bewegungsenergie</div>`)}
-    if(o.t4)h+=task(++nr,'Auch ohne Kernkraftwerk sind wir jeden Tag einer kleinen Menge Strahlung ausgesetzt. Woher kommt diese natürliche Strahlung? Nenne zwei Quellen.',answer(sol,'aus dem Weltall (kosmische Strahlung), aus Gestein und Boden (zum Beispiel das Gas Radon), aus der Nahrung',3));
+      h+=task(++nr,'Ergänze die Energieumwandlung im Kernkraftwerk (Druckwasserreaktor).',`<div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap">${st.map((x,i)=>`<div style="flex:1;border:1.6px solid #000;border-radius:8px;height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:14px">${i===0?x:sol?`<span class="sv">${x}</span>`:''}</div>${i<3?`<div style="flex:none;text-align:center;font-size:11px;width:70px">→<br>${dev[i]}</div>`:''}`).join('')}</div><div class="bank">elektrische Energie · Wärme · Bewegungsenergie</div>`)}
+    if(o.t4)h+=task(++nr,'Auch ohne Kernkraftwerk sind wir jeden Tag einer kleinen Menge Strahlung ausgesetzt. Woher kommt diese natürliche Strahlung? Nenne zwei Quellen.',answer(sol,'kosmische Strahlung aus dem Weltall und Radon aus Boden und Gestein (auch richtig: natürlich vorkommende radioaktive Stoffe in der Nahrung)',3));
     return h||'<p style="color:#666">Wähle rechts mindestens eine Aufgabe aus.</p>';}});
 }
 
