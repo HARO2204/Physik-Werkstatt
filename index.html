@@ -5425,7 +5425,7 @@ function viewKraftWirk(m){
 }
 
 /* ---------- Kräfte zeichnen ---------- */
-const KCTXH=[['Lisa zieht ihren Schlitten','sledimg'],['Frau Berger schiebt eine schwere Kiste','pushimg'],['Ein Traktor zieht einen Anhänger','tractorimg'],['Mia zieht ihren Koffer','box'],['Jonas zieht einen Bollerwagen','sled'],['Ein Seil zieht eine Kiste über den Boden','box']];
+const KCTXH=[['Lisa zieht ihren Schlitten','sledimg'],['Frau Berger schiebt eine schwere Kiste','pushimg'],['Ein Spielzeugtraktor zieht einen Anhänger','tractorimg'],['Mia zieht ihren Koffer','box'],['Jonas zieht einen Bollerwagen','sled'],['Ein Seil zieht eine Kiste über den Boden','box']];
 const KIMG={sledimg:['kraft0',90,90,180,118],pushimg:['kraft1',102,47,180,116],tractorimg:['traktor',99,65,220,95]};
 function kObj(kind,x,y,dir){// Der Körper liegt hinter dem Angriffspunkt, der Pfeil zeigt in Zugrichtung
   if(KIMG[kind]){const[k,ax,ay,w,hh]=KIMG[kind];return `<g${dir<0?` transform="translate(${2*x} 0) scale(-1 1)"`:''}>${kiImg(k,x-ax,y-ay,w,hh)}</g>`}
@@ -5489,7 +5489,7 @@ function viewDichteAB(m){
         <div style="margin-top:4px">Aus welchem Stoff ist er? Schwimmt er in Wasser?</div>${sol?RW(`${d[0]}, ${d[1]<1?'er schwimmt':'er sinkt'}`):lines(1)}</div></div>`)}
     if(o.t3){const T=[['Ein Goldbarren','Gold',[50,100,250]],['Eine Eisenkugel','Eisen',[10,20,50]],['Ein Korken','Kork',[5,10,25]],['Ein Aluminiumtopf','Aluminium',[200,300,400]],['Ein Bleigewicht','Blei',[10,20,50]],['Eine Glasmurmel','Glas',[2,4,8]]];
       h+=task(++nr,'Berechne die Masse.',shuffle(T,r).slice(0,3).map((t,i)=>{const d=DICHTE.find(x=>x[0]===t[1])[1],V=t[2][Math.floor(r()*3)],mm=+(d*V).toFixed(1);
-        return`<div style="margin-top:6px"><b>${'abc'[i]})</b> ${t[0]} hat ein Volumen von ${V} cm³. Wie groß ist seine Masse?</div>`+(sol?RW(`m = ${de(d)} g/cm³ · ${V} cm³ = ${de(mm)} g${mm>=1000?' = '+de(mm/1000)+' kg':''}`):lines(1))}).join(''))}
+        return`<div style="margin-top:6px"><b>${'abc'[i]})</b> ${t[0]} hat ein Volumen von ${V} cm³. Wie groß ist ${t[0].startsWith('Eine ')?'ihre':'seine'} Masse?</div>`+(sol?RW(`m = ${de(d)} g/cm³ · ${V} cm³ = ${de(mm)} g${mm>=1000?' = '+de(mm/1000)+' kg':''}`):lines(1))}).join(''))}
     if(o.t4){const S=[['Eiswürfel (0,92 g/cm³)','schwimmt'],['Münze aus Kupfer (8,9 g/cm³)','sinkt'],['Kerze (0,9 g/cm³)','schwimmt'],['getauchtes U-Boot (genau 1 g/cm³)','schwebt'],['Korken (0,24 g/cm³)','schwimmt'],['Schraube aus Eisen (7,9 g/cm³)','sinkt'],['Glasmurmel (2,5 g/cm³)','sinkt'],['Fisch mit gefüllter Schwimmblase (1 g/cm³)','schwebt'],['Styroporkugel (0,02 g/cm³)','schwimmt'],['rohes Ei (1,07 g/cm³)','sinkt']];
       h+=task(++nr,'Was passiert in Wasser (1 g/cm³)? Kreuze an.',xTable(shuffle(S,r).slice(0,7),['schwimmt','schwebt','sinkt'],sol,'Körper'))}
     return h;}});
