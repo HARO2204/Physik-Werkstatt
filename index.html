@@ -26,7 +26,7 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--ui);display:flex;flex-direction:column;
   padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
 .bar{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line)}
-.bar strong{font-size:17px}.kiosk aside,.kiosk #qrbtn{display:none!important}.qrov{position:fixed;inset:0;background:rgba(15,20,40,.82);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}.qrov>div{background:#fff;color:#212529;border-radius:18px;padding:22px 26px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.bar strong{font-size:17px}.kiosk aside,.kiosk #qrbtn,.kiosk #lockbtn,.kiosk .crumb{display:none!important}#qrbtn:not([hidden])+#lockbtn{margin-left:8px}#qrbtn[hidden]+#lockbtn{margin-left:auto}.lockov{position:fixed;inset:0;z-index:2000;background:linear-gradient(135deg,#1c3d6e,#2a7de1);display:flex;align-items:center;justify-content:center;padding:16px}.lockov>div{background:#fff;border-radius:18px;padding:26px 30px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}.lockov input{font-size:20px;padding:10px 12px;border:2px solid #ced4da;border-radius:10px;width:100%;box-sizing:border-box;text-align:center;margin:12px 0 8px}.qrov{position:fixed;inset:0;background:rgba(15,20,40,.82);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}.qrov>div{background:#fff;color:#212529;border-radius:18px;padding:22px 26px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .bar .crumb{color:var(--mut);font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app{flex:1;display:flex;min-height:0}
 aside{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
@@ -213,7 +213,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @media (max-width:760px){.app{flex-direction:column}aside{width:auto;max-height:40vh;border-right:0;border-bottom:1px solid var(--line)}main{overflow:visible}.answers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
-<div class="bar"><strong>Physik-Werkstatt</strong><span class="crumb" id="crumb"></span><button class="b" id="qrbtn" hidden style="margin-left:auto;white-space:nowrap">📱 QR fürs iPad</button></div>
+<div class="bar"><strong>Physik-Werkstatt</strong><span class="crumb" id="crumb"></span><button class="b" id="qrbtn" hidden style="margin-left:auto;white-space:nowrap">📱 QR fürs iPad</button><button class="b" id="lockbtn" title="Lehrer-Zugang auf diesem Gerät beenden (z. B. wenn Kinder dieses Gerät benutzen)" style="white-space:nowrap">🔒 Sperren</button></div>
 <div class="app">
   <aside id="side"><h3>Themen</h3></aside>
   <main id="main"></main>
@@ -446,6 +446,7 @@ function markSide(id,topicId){
   if(topicId){document.querySelectorAll('.catp').forEach(e=>e.classList.toggle('open',e.dataset.t===topicId));document.querySelectorAll('.cat').forEach(e=>e.classList.toggle('on',e.dataset.t===topicId))}
 }
 function show(id,arg){
+  if(document.body.classList.contains('kiosk')&&!qrOk(id))return;
   if(cleanup){cleanup();cleanup=null}
   {const fb=document.getElementById('cockback');if(fb)fb.remove()}
   curSheet=null;selImg=-1;
@@ -11628,14 +11629,32 @@ function qrShow(){const id=current,info=READY[id],base=/github\.io$/.test(locati
   liveLoad(LIVE_QR_URL).then(()=>{const qr=window.qrcode(0,'M');qr.addData(url);qr.make();const b=ov.querySelector('#qrbox');if(b)b.innerHTML=qr.createSvgTag({cellSize:8,margin:2,scalable:true}).replace('<svg','<svg style="width:100%;max-width:340px;height:auto"')}).catch(()=>{const b=ov.querySelector('#qrbox');if(b)b.textContent='Der QR-Code konnte nicht geladen werden. Bitte den Link unten verwenden.'})}
 $('#qrbtn').onclick=qrShow;
 if(new URLSearchParams(location.search).get('ipad'))document.body.classList.add('kiosk');
+/* ---------- Lehrercode ---------- */
+const LEHRER_H='ux2elk';let lehrerMem=false;
+function lehrerHash(s){s=String(s).trim().toLowerCase();let x=2166136261;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,16777619)>>>0}return x.toString(36)}
+function lehrerOk(){if(lehrerMem)return true;try{return localStorage.getItem('pw-lehrer')===LEHRER_H}catch(e){return false}}
+function lehrerLock(go){const ov=document.createElement('div');ov.className='lockov';
+  ov.innerHTML=`<div><div style="font-size:46px">🔐</div><h2 style="margin:4px 0 2px">Physik-Werkstatt</h2><div style="color:#495057;font-size:15px">Bitte gib den Lehrercode ein.<br>Auf diesem Gerät musst du ihn nur einmal eingeben.</div>
+   <input type="password" id="lkin" autocomplete="off" placeholder="Lehrercode" aria-label="Lehrercode"><div id="lkerr" style="color:#c92a2a;font-size:14px;min-height:20px"></div>
+   <button class="b pri" id="lkgo" style="font-size:17px;padding:10px 26px">Öffnen</button>
+   <div style="margin-top:16px;font-size:13.5px;color:#495057;border-top:1px solid #dee2e6;padding-top:12px">Du bist Schülerin oder Schüler? Scanne den QR-Code von deiner Lehrerin oder deinem Lehrer. Dann öffnet sich deine Simulation oder Übung direkt.</div></div>`;
+  document.body.appendChild(ov);const inp=ov.querySelector('#lkin');setTimeout(()=>inp.focus(),50);
+  const tryIt=()=>{if(lehrerHash(inp.value)===LEHRER_H){lehrerMem=true;try{localStorage.setItem('pw-lehrer',LEHRER_H)}catch(e){}ov.remove();go()}else{ov.querySelector('#lkerr').textContent='Der Code stimmt leider nicht.';inp.select()}};
+  ov.querySelector('#lkgo').onclick=tryIt;inp.addEventListener('keydown',e=>{if(e.key==='Enter')tryIt()})}
+$('#lockbtn').onclick=()=>{if(!confirm('Lehrer-Zugang auf diesem Gerät beenden? Beim nächsten Öffnen wird der Lehrercode wieder abgefragt.'))return;lehrerMem=false;try{localStorage.removeItem('pw-lehrer')}catch(e){}location.reload()};
 
 /* ---------- Start ---------- */
 const QZ=new URLSearchParams(location.search).get('quiz');
 if(QZ!==null)liveStudent(QZ);else{
-buildSide();buildImgPanel();
-let start='home';
-const h=(location.hash||'').slice(1);if(READY[h])start=h;else{try{const v=localStorage.getItem('pw-view');if(v&&(READY[v]||v==='home'))start=v}catch(e){}}
-show(start);}
+const h=(location.hash||'').slice(1);
+if(document.body.classList.contains('kiosk')){buildSide();
+  if(READY[h]&&qrOk(h))show(h);
+  else $('#main').innerHTML='<div style="max-width:520px;margin:60px auto;text-align:center;font-size:18px;padding:20px"><div style="font-size:54px">📱</div><b>Diese Seite gibt es hier nicht.</b><p>Scanne bitte den QR-Code, den du von deiner Lehrerin oder deinem Lehrer bekommen hast.</p></div>';
+  addEventListener('hashchange',()=>{const k=(location.hash||'').slice(1);if(READY[k]&&qrOk(k))show(k)});}
+else{const go=()=>{buildSide();buildImgPanel();
+  let start='home';if(READY[h])start=h;else{try{const v=localStorage.getItem('pw-view');if(v&&(READY[v]||v==='home'))start=v}catch(e){}}
+  show(start)};
+  if(lehrerOk())go();else lehrerLock(go);}}
 })();
 </script>
 
