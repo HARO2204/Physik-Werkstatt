@@ -4475,8 +4475,8 @@ function viewVEinh(m){
     if(o.t1){const ms=shuffle([1,2,5,10,15,20,25,30,40],r).slice(0,4),kh=shuffle([18,36,54,72,90,108,126,144],r).slice(0,4);
       h+=task(++nr,'Rechne um.',`<table><thead><tr><th>m/s</th>${ms.map(v=>`<th style="text-align:center">${v}</th>`).join('')}</tr></thead><tbody><tr><td><b>km/h</b></td>${ms.map(v=>`<td style="text-align:center;height:36px">${L(de(v*3.6))}</td>`).join('')}</tr></tbody></table>
        <table style="margin-top:10px"><thead><tr><th>km/h</th>${kh.map(v=>`<th style="text-align:center">${v}</th>`).join('')}</tr></thead><tbody><tr><td><b>m/s</b></td>${kh.map(v=>`<td style="text-align:center;height:36px">${L(de(v/3.6))}</td>`).join('')}</tbody></table>`)}
-    if(o.t2){const W=[['ein Radfahrer','ein Mofa',[5,6,7,8]],['eine Läuferin','ein Pferd im Trab',[4,5,6]],['ein Hase','ein Reh',[12,15,18]],['ein Fußball nach dem Schuss','ein Tennisball nach dem Aufschlag',[25,30,35]],['ein Auto im Ort','ein Bus auf der Landstraße',[12,13,14]],['ein Zug','ein Auto auf der Autobahn',[30,35,40]]];
-      const rows=shuffle(W,r).slice(0,4).map(([a,b,vs])=>{const v1=vs[Math.floor(r()*vs.length)],k1=v1*3.6,v2=Math.round(k1+(r()<.5?-1:1)*(4+Math.floor(r()*12)));const f=k1>v2?a:b;return[`${a[0].toUpperCase()+a.slice(1)}: ${v1} m/s · ${b[0].toUpperCase()+b.slice(1)}: ${v2} km/h`,`${v1} m/s = ${de(k1)} km/h, also ist ${f} schneller.`]});
+    if(o.t2){const W=[['ein Radfahrer','ein E-Scooter',[5,6,7],[15,25]],['eine Läuferin','ein Pferd im Trab',[4,5,6],[13,20]],['ein Hase','ein Reh',[12,15,18],[40,60]],['ein Fußball nach dem Schuss','ein Tennisball nach dem Aufschlag',[25,30,35],[95,140]],['ein Auto im Ort','ein Radfahrer bergab',[11,12,13],[35,55]],['ein Zug','ein Auto auf der Autobahn',[30,35,40],[100,135]]];
+      const rows=shuffle(W,r).slice(0,4).map(([a,b,vs,kr])=>{const v1=vs[Math.floor(r()*vs.length)],k1=v1*3.6;let v2=kr[0]+Math.floor(r()*(kr[1]-kr[0]+1));if(Math.abs(v2-k1)<2)v2=v2+(v2<k1?-3:3);const f=k1>v2?a:b;return[`${a[0].toUpperCase()+a.slice(1)}: ${v1} m/s · ${b[0].toUpperCase()+b.slice(1)}: ${v2} km/h`,`${v1} m/s = ${de(k1)} km/h, also ist ${f} schneller.`]});
       h+=task(++nr,'Wer ist schneller? Rechne zuerst in die gleiche Einheit um.',rows.map((x,i)=>`<div style="margin-top:6px"><b>${'abcd'[i]})</b> ${x[0]}</div>`+answer(sol,x[1],1)).join(''))}
     if(o.t3){const R=[['Wanderfalke im Sturzflug','etwa 90 m/s',324],['Gepard','etwa 30 m/s',108],['Pferd im Galopp','etwa 18 m/s',65],['Mensch (Weltrekord 100 m)','etwa 10 m/s',36],['Schnecke','etwa 0,001 m/s',0]];
       h+=task(++nr,'Rechne die Geschwindigkeiten in km/h um. Runde sinnvoll.',`<table><thead><tr><th>Tier</th><th>Geschwindigkeit</th><th style="width:170px">in km/h</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td style="height:36px">${L(x[0]==='Schnecke'?'etwa 0,004 km/h':'etwa '+x[2]+' km/h')}</td></tr>`).join('')}</tbody></table>`)}
@@ -4538,8 +4538,8 @@ function viewDiaQuiz(m){
 }
 function viewSchnellerQuiz(m){
   quizView(m,{title:'Wer ist schneller?',lead:'Rechne um: 1 m/s = 3,6 km/h.',keys:['der Erste','der Zweite','beide gleich schnell'],
-    make(){const r=rng(Date.now()%1e9),out=[];const P=[['Ein Radfahrer','ein Mofa'],['Ein Hase','ein Hund'],['Ein Läufer','ein Pferd'],['Ein Zug','ein Auto'],['Eine Taube','eine Schwalbe']];
-      for(let i=0;i<8;i++){const[a,b]=P[Math.floor(r()*P.length)],v1=[5,10,15,20,25,30][Math.floor(r()*6)],k1=v1*3.6,c=Math.floor(r()*3),v2=c===2?k1:Math.round(k1+(c===0?-1:1)*(5+Math.floor(r()*15)));
+    make(){const r=rng(Date.now()%1e9),out=[];const P=[['Ein Radfahrer','ein E-Scooter',[5,6,7]],['Ein Hase','ein Hund',[10,12,15]],['Ein Läufer','ein Pferd',[5,6,8]],['Ein Zug','ein Auto',[25,30,40]],['Eine Taube','eine Schwalbe',[15,20,25]]];
+      for(let i=0;i<8;i++){const[a,b,vs]=P[Math.floor(r()*P.length)],v1=vs[Math.floor(r()*vs.length)],k1=v1*3.6,c=Math.floor(r()*3),v2=c===2?k1:Math.round(k1+(c===0?-1:1)*(3+Math.floor(r()*10)));
         out.push({q:`${a} mit <b>${v1} m/s</b> oder ${b} mit <b>${de(v2)} km/h</b>?`,a:k1>v2?'der Erste':k1<v2?'der Zweite':'beide gleich schnell',x:`${v1} m/s = ${de(k1)} km/h`})}return out},
     explain(q){return q.x+'.'}});
 }
