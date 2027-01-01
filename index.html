@@ -843,7 +843,7 @@ function sheetView(m,cfg){
   let seed=Date.now()%1e9,sol=false,editing=false,lastBlock=-1,warned={},saveT=null,selP=null,undo=[],typing=false;
   const sheet=$('#sheet'),pw=$('#pw'),sc=$('#sc'),id=cfg.id;
   attachSheetDrop(sheet,id);
-  sheet.addEventListener('click',e=>{if(editing)return;const a=e.target.closest('[data-go]');if(a&&READY[a.dataset.go]){e.preventDefault();show(a.dataset.go)}});
+  sheet.addEventListener('click',e=>{if(editing)return;const a=e.target.closest('[data-go]');if(a&&READY[a.dataset.go]){e.preventDefault();GO_EXP=a.dataset.exp||null;GO_CU=a.dataset.cu||null;show(a.dataset.go)}});
   const opts=()=>{const o={};m.querySelectorAll('.rp [id^="o-"]').forEach(e=>{o[e.id.slice(2)]=e.type==='checkbox'?e.checked:e.value});return o};
   const root=()=>sheet.querySelector('.sroot');
   const fitLv=[0,0];
@@ -2025,7 +2025,7 @@ const EXPS=[
   mat:['Lineal (30 cm)','Partnerin oder Partner'],
   steps:['Halte Daumen und Zeigefinger knapp geöffnet bei der 0-cm-Marke des Lineals.','Dein Partner hält das Lineal oben fest und lässt es ohne Vorwarnung los.','Fange das Lineal so schnell wie möglich. Lies ab, wie viele Zentimeter es gefallen ist.','Wiederhole fünfmal und lies deine Reaktionszeit aus der Umrechnungstabelle ab.'],
   safe:'',
-  table:{cols:['Fallstrecke in cm','5','10','15','20','25','30'],rows:['Reaktionszeit in s','meine Versuche']},
+  table:{cols:['Fallstrecke in cm','5','10','15','20','25','30'],rows:['Reaktionszeit in s','meine Versuche (ankreuzen)'],fill:[['0,10','0,14','0,17','0,20','0,23','0,25']]},
   sb:'Die meisten Kinder fangen das Lineal nach 10 bis 20 cm. Das entspricht etwa 0,14 bis 0,20 Sekunden. Umrechnung: 5 cm = 0,10 s, 10 cm = 0,14 s, 15 cm = 0,17 s, 20 cm = 0,20 s, 25 cm = 0,23 s, 30 cm = 0,25 s.',
   se:'Das Auge muss das Fallen sehen, das Gehirn muss es erkennen und den Fingern einen Befehl schicken. Das dauert eine kurze Zeit. Im Straßenverkehr fährt ein Auto bei 50 km/h in 0,2 Sekunden fast 3 Meter weit, bevor man überhaupt bremst.'},
  {id:'fallschirm',topic:'bew',tm:false,satz:'Der größere Fallschirm fiel …',t:'Der Papierfallschirm',frage:'Wie hängt die Fallzeit von der Größe des Fallschirms ab?',
@@ -2248,7 +2248,7 @@ const EXPS=[
   sb:'Am meisten Spannung liefert die Solarzelle, wenn das Licht senkrecht und hell auftrifft. Schräges Licht, Schatten und großer Abstand verringern den Strom deutlich.',
   se:'Die Solarzelle wandelt Lichtenergie direkt in elektrische Energie um. Je mehr Licht auf die Fläche trifft, desto mehr Energie bekommt sie. Darum richtet man Solaranlagen in Österreich nach Süden aus, kippt sie schräg und achtet darauf, dass kein Schatten von Bäumen oder Kaminen darauf fällt.'},
  {id:'windrad',topic:'gruen',tm:false,satz:'Am schnellsten drehte sich das Windrad, als …',t:'Wir bauen ein Windrad',frage:'Wie hängt die Leistung eines Windrads von Wind und Flügeln ab?',
-  mat:['quadratisches Blatt Papier oder Plastik (Windrad-Vorlage)','Schere, Stecknadel, Strohhalm oder Holzstab','Föhn oder Ventilator mit Stufen','kleiner Elektromotor mit Lämpchen oder Multimeter (wenn vorhanden)','Stoppuhr'],
+  mat:['quadratisches Blatt Papier oder Plastik (etwa 15 × 15 cm)','Schere, Stecknadel, Strohhalm oder Holzstab','Föhn oder Ventilator mit Stufen','kleiner Elektromotor mit Lämpchen oder Multimeter (wenn vorhanden)','Stoppuhr'],
   steps:['Schneide das Blatt von den Ecken bis kurz vor die Mitte ein und befestige jede zweite Spitze mit der Nadel in der Mitte.','Halte das Windrad vor den Föhn auf niedriger Stufe und zähle die Umdrehungen in 10 Sekunden (Markierung auf einem Flügel).','Wiederhole auf hoher Stufe und mit doppeltem Abstand.','Baue ein zweites Windrad mit nur 2 Flügeln oder anders gebogenen Flügeln und vergleiche.'],
   table:{cols:['Versuch','Umdrehungen in 10 s'],rows:['Föhn niedrige Stufe','Föhn hohe Stufe','doppelter Abstand','anderes Windrad']},
   sb:'Bei stärkerem Wind dreht sich das Windrad viel schneller. Weiter weg vom Föhn wird es langsamer. Form und Anzahl der Flügel verändern die Drehzahl.',
@@ -2274,6 +2274,121 @@ const EXPS=[
   sb:'Die Glühbirne zeigt ein durchgehendes Regenbogenband. Eine Leuchtstoffröhre zeigt einzelne helle Farbstreifen. Der Bildschirm zeigt vor allem Rot, Grün und Blau.',
   se:'Die feinen Rillen der CD zerlegen das Licht in seine Farben. Jeder Stoff leuchtet mit ganz bestimmten Farbstreifen, wie ein Fingerabdruck. Astronominnen und Astronomen zerlegen so das Licht von Sternen und Galaxien und erkennen, woraus sie bestehen, obwohl sie nie dort waren. Das James-Webb-Teleskop macht das auch mit Infrarot.'}
 ];
+/* Hinweise für die Lehrkraft zu jedem Versuch: [Minuten, Vorbereitung, Wenn es nicht klappt / fachlicher Hinweis] */
+const EXP_LK={
+ schnipsel:[15,'Luftballons vor der Stunde aufblasen, das spart Zeit. Papier in kleine Schnipsel reißen lassen.','Bei feuchter Luft (Regentag, viele Kinder im Raum) klappt es schlecht: lüften, an trockenen Haaren oder einem Wollpulli reiben. Ein Kunststofflineal geht auch. Beim Salz-Pfeffer-Gemisch springt zuerst der leichtere Pfeffer hoch.'],
+ wasserstrahl:[10,'Braucht ein Waschbecken. Gruppen nacheinander drannehmen, die anderen machen inzwischen die Papierschnipsel.','Der Strahl muss sehr dünn sein, etwa wie eine Bleistiftmine, aber noch durchgehend fließen. Wird der Ballon nass, ist die Ladung weg: abtrocknen und neu reiben.'],
+ elektroskop:[25,'Löcher in die Deckel vorher mit einem Nagel vorstechen (Lehrkraft). Dünne Haushalts-Alufolie verwenden.','Die Streifen müssen frei hängen und dürfen das Glas nicht berühren. Den geriebenen Ballon an der Alukugel abstreifen. Bei feuchter Luft ist der Ausschlag klein.'],
+ fernbed:[10,'Eine ältere Fernbedienung (Fernseher, Beamer) mitbringen. Neuere Smart-TV-Fernbedienungen funken oft per Bluetooth und leuchten nicht.','Manche Handy-Hauptkameras filtern Infrarot heraus: die Frontkamera (Selfie-Kamera) verwenden. Auf dem Bildschirm sieht man dann ein violett-weißes Blinken.'],
+ uvperlen:[20,'UV-Perlen gibt es günstig im Bastelbedarf oder online. Bis zur Stunde im Dunkeln aufbewahren.','Hinter normalem Fensterglas färben sich die Perlen kaum oder nur schwach: Das ist das richtige Ergebnis, Glas hält einen großen Teil der UV-Strahlung ab. Im Schatten entfärben sie sich nach einigen Minuten wieder.'],
+ herschel:[30,'Nur an einem Sonnentag. Prisma und Thermometer aus der Physiksammlung. Thermometer-Kugeln vorher mit schwarzem Filzstift anmalen.','Die Unterschiede sind klein, oft nur 1 bis 3 °C. Die Thermometer vorher im Schatten gleich warm werden lassen. Mit einer Lampe klappt es meist nicht gut.'],
+ faraday:[10,'Am besten mit dem Handy der Lehrkraft, Klingelton laut stellen. Die zweite Person ruft an.','Die Alufolie muss lückenlos und in mehreren Lagen um das Handy liegen. Schließt der Topfdeckel nicht dicht, läutet es manchmal doch: gut zum Besprechen, warum jede Lücke zählt.'],
+ nullrate:[20,'Geigerzähler aus der Physiksammlung. Gibt es keinen, die Simulation „Geigerzähler“ verwenden.','Die Werte schwanken stark von Minute zu Minute. Das ist kein Fehler, sondern genau der Lerninhalt: deshalb mehrmals messen und den Durchschnitt bilden.'],
+ kalium:[15,'Lehrerversuch. Kaliumdünger (Kaliumchlorid) gibt es im Gartenmarkt, Kochsalz-Ersatz mit Kalium im Supermarkt. Etwa 100 g im verschlossenen Becher.','Den Becher direkt an das Zählrohr stellen, sonst ist der Unterschied zur Nullrate klein. Immer gleich lange messen (1 Minute).'],
+ solarzelle:[20,'Multimeter auf Gleichspannung stellen (V mit geradem Strich, Bereich 20 V). Kleine Solarzellen gibt es im Elektronik-Versand.','Unter einer LED-Lampe sind die Werte sehr klein. Besser: Sonne, Halogen- oder Glühlampe. Den Abstand zur Lampe immer gleich lassen, wenn man den Winkel ändert.'],
+ windrad:[30,'Quadrate (etwa 15 × 15 cm) vorschneiden spart Zeit. Föhn nur auf der Kaltstufe.','Das Windrad muss locker drehen: eine Perle oder ein Stück Radiergummi zwischen Rad und Stab stecken. Ein kleines Papierwindrad erzeugt meist zu wenig Strom für ein Lämpchen, daher vor allem Umdrehungen zählen.'],
+ standby:[20,'Energiekostenmessgerät aus dem Baumarkt. Die Lehrkraft steckt Messgerät und Geräte an die Steckdose, die Kinder lesen nur ab.','Viele neue Geräte brauchen im Stand-by weniger als 1 Watt. Manche Messgeräte zeigen so kleine Werte ungenau. Ältere Geräte, Drucker oder Ladegeräte zeigen deutlichere Werte.'],
+ papierflieger:[50,'Ganze Stunde einplanen. Gang oder Turnsaal, Abwurflinie mit Klebeband. Ein Faltmodell für alle vorgeben.','Wichtig ist nicht der weiteste Flieger, sondern dass jede Gruppe nur eine Sache verändert. Das immer wieder nachfragen.'],
+ cdspek:[30,'Teepackungen sammeln lassen. CDs mit einer starken Schere in Stücke schneiden (Lehrkraft, kann splittern: Schutzbrille).','Den Schlitz auf eine Leuchtstoffröhre oder Energiesparlampe richten: Dort sieht man einzelne farbige Linien. Eine Glühlampe zeigt ein durchgehendes Farbband. Man muss oft etwas wackeln, bis das Farbband erscheint.'],
+ messen:[15,'Flüssigkeitsthermometer mit roter oder blauer Füllung verwenden (keine Quecksilberthermometer). Warmes Wasser aus dem Wasserkocher mit kaltem mischen.','Vor dem Ablesen etwa eine Minute warten, bis die Säule still steht. Auf Augenhöhe ablesen.'],
+ fuehlen:[15,'Die drei Gläser vor der Stunde füllen und mit A, B, C beschriften. Lauwarm mit dem Thermometer prüfen.','Der Finger nur kurz eintauchen, sonst gewöhnt er sich an die Temperatur. Die Schätzungen liegen oft weit daneben: Das ist das Ziel des Versuchs.'],
+ schuesseln:[15,'Schüsseln vorher füllen, lauwarmes Wasser mit dem Thermometer prüfen (nicht über 40 °C). Handtücher bereitlegen.','Die Hände müssen wirklich etwa eine Minute im Wasser bleiben, sonst ist der Effekt klein. Danach beide Hände gleichzeitig in die Mitte.'],
+ ballon:[15,'Warmes Wasser (50 bis 60 °C) aus dem Wasserkocher mit kaltem mischen. Eiswürfel mitbringen.','Mit einer Glasflasche klappt es besser als mit Plastik. Den Ballon vorher einmal aufblasen und auslassen, dann dehnt er sich leichter.'],
+ butter:[20,'Butter im Kühlschrank lassen, erst kurz vorher in gleich große Flöckchen teilen. Hitzefeste Kunststofflöffel verwenden.','Die Löffel sollen etwa gleich lang sein und gleich tief im Wasser stehen. Der Metalllöffel gewinnt deutlich, Holz und Kunststoff dauern lange.'],
+ stroemung:[20,'Am Vortag blaue Eiswürfel einfrieren (kräftig färben). Kleine Fläschchen, zum Beispiel Probierfläschchen, sammeln.','Das Wasser im großen Glas muss vorher ganz ruhig stehen. Ohne Zange das Fläschchen an einer Schnur absenken. Blau sinkt nach unten, Rot steigt nach oben.'],
+ spirale:[15,'Vorlage „Papierspirale“ ausdrucken (bei den Arbeitsblättern). Ohne Flamme geht es auch über einem warmen Heizkörper.','Die Spirale dreht sich nur, wenn sie frei hängt und nicht schwingt. Dünnes Papier verwenden, sauber ausschneiden.'],
+ teebeutel:[10,'Nur als Lehrerversuch. Nicht jede Teesorte funktioniert: den Versuch vorher zu Hause ausprobieren.','Rauchmelder beachten, Fenster zu, keine Zugluft. Der Beutel hebt erst ganz am Ende ab, wenn fast nur mehr Asche übrig ist.'],
+ schwarzweiss:[30,'Nur mit Sonne oder einer Glüh- oder Halogenlampe. Zwischen den Messungen eine andere Aufgabe geben.','Eine LED-Lampe erwärmt kaum, dann ist der Unterschied sehr klein. Die Thermometer vorher gleich warm werden lassen.'],
+ mantel:[30,'Becher vorher umwickeln lassen. Warmes Wasser abmessen, damit überall gleich viel drin ist. Zwischen den Messungen eine andere Aufgabe geben.','Den Becher oben mit einem Deckel oder Karton abdecken, sonst geht viel Wärme nach oben weg und die Unterschiede werden klein.'],
+ eis:[30,'Eis vorher fein zerstoßen (im Gefrierbeutel mit dem Hammer). Heizplatte nur durch die Lehrkraft, auf kleiner Stufe.','Gut umrühren, sonst bleibt die Temperatur nicht deutlich bei 0 °C stehen. Das Stehenbleiben der Temperatur, solange noch Eis da ist, ist das Wichtigste.'],
+ tinte:[10,'Kaltes Wasser aus dem Kühlschrank mitbringen, warmes von der Lehrkraft einfüllen.','Die Gläser müssen ganz ruhig stehen. Gleich große Tropfen verwenden. Im warmen Wasser verteilt sich die Farbe deutlich schneller.'],
+ dose:[10,'Dosen oder Gläser etwa eine Stunde vorher in den Kühlschrank stellen.','An sehr trockenen Tagen beschlägt die Dose schwächer. Das Wasser kommt aus der Luft, nicht aus der Dose.'],
+ wolke:[15,'Warmes Wasser (50 bis 60 °C), Eiswürfel, ein dunkles Blatt Papier. Streichholz nur durch die Lehrkraft.','Ein Teller aus Metall kühlt besser als Porzellan. Mit einer Taschenlampe seitlich hineinleuchten, dann sieht man den Nebel gut. Der Rauch liefert die winzigen Teilchen, an denen sich Tröpfchen bilden.'],
+ regenmesser:[20,'PET-Flaschen mit geraden Seiten sammeln lassen. Das Aufschneiden macht die Lehrkraft. Für den Standort im Freien den Schulwart fragen.','Die Messung läuft über mehrere Tage: einen Ablese-Dienst einteilen. 1 mm im Regenmesser entspricht 1 Liter pro Quadratmeter.'],
+ glashaus:[30,'Nur mit Sonne oder einer Glüh- oder Halogenlampe. Zwischen den Messungen eine andere Aufgabe geben.','Fachlicher Hinweis: Im Glas bleibt die warme Luft vor allem deshalb, weil sie nicht aufsteigen und wegströmen kann. In der Atmosphäre halten Gase wie CO₂ die Wärmestrahlung zurück. Das Glas ist also ein Modell für „Wärme bleibt drin“, nicht für den genauen Vorgang.'],
+ karte:[10,'Über einer Schüssel oder im Waschbecken arbeiten. Handtücher bereitlegen.','Das Glas muss wirklich randvoll sein, und die Karte muss glatt aufliegen. Eine Karteikarte oder ein Stück Plastik hält sicherer als dünnes Papier.'],
+ schlange:[15,'Nur in der Heizperiode. Alternativ die Vorlage „Papierspirale“ verwenden.','Die Schlange muss frei hängen. Über einem kalten Tisch dreht sie sich nicht oder nur durch Luftzug.'],
+ muenzen:[20,'1-Cent- oder 2-Cent-Münzen sammeln, je Gruppe 30 bis 64 Stück. Alternativ Schokolinsen mit Aufdruck.','Mit wenigen Münzen ist die Kurve zackig. Die Ergebnisse aller Gruppen zusammenzählen, dann sieht man die Halbierung deutlich.'],
+ domino:[20,'Viel Platz am Boden. Dominosteine oft in Spielesammlungen der Schule oder von zu Hause.','Der verzweigte Aufbau braucht Geduld. Fällt vorzeitig etwas um, nicht neu aufbauen lassen, sondern als Lehrkraft einmal vorzeigen.'],
+ lampe:[15,'Raum abdunkeln. Taschenlampen mit kleinem, scharfem Lichtfleck funktionieren am besten.','Fachlicher Hinweis: Bei doppeltem Abstand verteilt sich das Licht auf etwa die vierfache Fläche. Mit einer Taschenlampe ist das nur ungefähr zu sehen, das reicht für den Vergleich.'],
+ knete:[20,'Kügelchen in drei Farben vorher vorbereiten lassen oder als Hausübung.','Fachlicher Hinweis: Das Modell ist nicht maßstabsgetreu. In Wirklichkeit sind die Elektronen sehr viel kleiner und der Abstand zum Kern sehr viel größer.'],
+ nebelkammer:[40,'Lehrerversuch. Trockeneis über Gase- oder Getränkehandel bestellen, es hält in einer Styroporbox etwa einen Tag. Isopropanol aus der Apotheke oder Drogerie.','Trockeneis nie in einen fest verschlossenen Behälter geben (Überdruck) und den Raum lüften. Die ersten Spuren erscheinen oft erst nach 5 bis 10 Minuten. Die Platte muss ganz kalt sein, das Licht flach von der Seite kommen.'],
+ ersterkreis:[15,'Batterien und Lämpchen vorher testen. Je Gruppe eine Flachbatterie, ein Lämpchen in Fassung, zwei Kabel.','Leuchtet die Lampe nicht, der Reihe nach prüfen: 1. Lämpchen fest eingeschraubt? 2. Klemmen auf blankem Metall? 3. Batterie leer? 4. Lämpchen durchgebrannt (Draht im Glas gerissen)? Dann tauschen.'],
+ pruefer:[20,'Gegenstände in einem Säckchen je Gruppe vorbereiten. Batterien und Lämpchen vorher testen.','Die Bleistiftmine (Graphit) leitet, aber schlechter: Das Lämpchen glimmt nur schwach oder gar nicht. Das ist kein Fehler, sondern gut zum Besprechen. Lackierte Gegenstände leiten an der Lackstelle nicht.'],
+ reiheparallel:[25,'Zwei gleiche Lämpchen je Gruppe, sonst sind die Helligkeiten nicht vergleichbar.','Erwartet: In Reihe leuchten beide deutlich schwächer als eine allein, parallel leuchten beide etwa so hell wie eine allein. Bei der Parallelschaltung wird die Batterie schneller leer.'],
+ schalterbau:[20,'Büroklammern aus blankem Metall verwenden, nicht mit Kunststoff überzogen.','Leuchtet die Lampe nicht: Die Büroklammer muss den zweiten Reißnagel wirklich berühren. Bunte, lackierte Reißnägel leiten oft schlecht.'],
+ zitrone:[25,'Verzinkte Nägel aus dem Baumarkt. Kupferdraht oder Kupferblech verwenden: Cent-Münzen sind nur verkupfert und funktionieren schlechter.','Eine Zitrone liefert knapp 1 Volt, eine rote LED braucht etwa 2 Volt: mindestens 3, besser 4 Zitronen in Reihe. Das lange Bein der LED zum Kupfer. Die LED leuchtet schwach, den Raum abdunkeln. Ein Glühlämpchen leuchtet nicht.'],
+ lochkamera:[30,'Chipsdosen oder Schuhkartons sammeln lassen. Es gibt auch eine Lochkamera zum 3D-Drucken in der Werkstatt.','Der Raum muss gut abgedunkelt sein und das Motiv hell (Kerze, Fenster mit Sonne draußen). Das Bild steht auf dem Kopf. Den Kopf mit einer Jacke abdecken hilft.'],
+ schattentheater:[20,'Raum abdunkeln. Taschenlampen mit kleinem Leuchtpunkt verwenden (auch Handylampen).','Breite Strahler machen unscharfe Schatten. Für Kern- und Halbschatten die beiden Lampen etwa eine Handbreit auseinander halten.'],
+ spiegelwinkel:[30,'Karton mit schmalem Schlitz vorbereiten. Raum abdunkeln.','Das Lot muss genau senkrecht zum Spiegel stehen, sonst stimmen die Winkel nicht. Abweichungen von 2 bis 3 Grad sind normal.'],
+ muenzetaucht:[10,'Undurchsichtige Tassen und einen Krug Wasser bereitstellen.','Der Kopf darf sich nicht bewegen. Der Partner gießt langsam am Rand, damit die Münze nicht verrutscht.'],
+ regenbogen:[15,'Am besten an einem sonnigen Fenster. Für trübe Tage eine helle Taschenlampe.','Das Papier näher oder weiter weg halten, bis der Farbstreifen scharf wird. Mit einer schwachen Lampe sieht man oft nur einen Rand aus Rot und Blau.'],
+ farbkreisel:[20,'Kartonkreise mit 8 cm Durchmesser vorschneiden spart Zeit.','Fachlicher Hinweis: Der Kreisel wird beim schnellen Drehen hellgrau oder beige, nicht rein weiß. Die Farben von Stiften sind keine reinen Lichtfarben. Das ist richtig so.'],
+ wieschnell:[30,'Turnsaal oder Schulhof rechtzeitig reservieren. Maßband, Stoppuhren, Hütchen.','Die Zeitnehmerin startet beim Zuruf „Los!“. Jede Messung zweimal machen und die bessere nehmen.'],
+ murmel:[30,'Kabelkanal aus dem Baumarkt (etwa 2 m). Mehrere Stoppuhren oder Handys.','Die Murmel wird durch die Reibung etwas langsamer, auf 1,5 m ist das kaum zu merken. Das Stoppen macht kleine Fehler: mehrmals messen.'],
+ rampe:[30,'Glattes Brett, Bücher, Spielzeugautos. Markierungen vorher aufkleben.','Das Auto darf nicht angeschoben werden. Fährt es schief, eine Führung aus Klebeband oder Leisten an den Rand kleben.'],
+ reaktion:[15,'Nur Lineale (30 cm). Die Umrechnungstabelle steht auf dem Blatt.','Der Partner darf nicht ankündigen, wann er loslässt. Die Finger dürfen sich vorher nicht bewegen.'],
+ fallschirm:[20,'Plastiksäcke sammeln, Schnur vorschneiden.','Die Schnüre müssen gleich lang sein, sonst kippt der Fallschirm. Fallhöhe immer gleich, zum Beispiel vom Stuhl aus mit gestrecktem Arm.'],
+ magtest:[15,'Gegenstände je Gruppe in einem Säckchen. Stabmagnete aus der Sammlung.','Fachlicher Hinweis: 1-, 2- und 5-Cent-Münzen werden angezogen, weil sie aus Stahl mit Kupferschicht sind. 50-Cent-Münzen nicht. Konservendosen (Stahl) werden angezogen, Getränkedosen meist nicht (Aluminium).'],
+ feilspaene:[20,'Eisenfeilspäne im Streuer aus der Sammlung. Den Magnet zusätzlich in Frischhaltefolie wickeln.','Feilspäne nie direkt auf den Magneten: Sie lassen sich fast nicht mehr entfernen. Nach dem Versuch die Späne vom Blatt zurück in den Streuer füllen.'],
+ kompassbau:[20,'Nähnadeln, Korkscheiben, Schüsseln mit Wasser. Einen echten Kompass bereitlegen.','Immer nur in eine Richtung streichen und den Magneten dazwischen abheben. Metallgegenstände und Magnete vom Wasser fernhalten, sonst zeigt die Nadel falsch.'],
+ durchstoffe:[15,'Material je Gruppe bereitlegen.','Erwartet: Durch Papier, Holz, Wasser und Alufolie wirkt der Magnet. Durch das Blech einer Konservendose (Stahl) wirkt er nur schwach oder gar nicht.'],
+ emagnetbau:[25,'Isolierten Draht (Lackdraht oder Schaltdraht) vorschneiden. Die Enden müssen blank sein: Lack mit Schleifpapier entfernen.','Hebt der Nagel nichts: Drahtenden blank? Batterie voll? Windungen eng und alle in dieselbe Richtung? Nur kurz einschalten, der Draht wird warm.'],
+ traeger:[20,'Vakuumglocke mit Pumpe aus der Sammlung. Gibt es keine, nur die Variante mit Löffel und Schnur machen.','Die Klingel weich lagern (Schaumstoff), sonst hört man den Schall über den Boden. Der Ton wird leiser, aber selten ganz weg, weil immer etwas Luft übrig bleibt.'],
+ schnurtel:[20,'Joghurtbecher sammeln lassen. Am Gang mehr Platz.','Die Schnur muss straff sein und darf nichts berühren. Fasst jemand die Schnur an, ist es still: gut zum Besprechen.'],
+ stimmgabel:[15,'Stimmgabel aus der Physik- oder Musiksammlung.','Die Stimmgabel am Gummihammer, am Knie oder an einem Radiergummi anschlagen, nicht an der Tischkante.'],
+ lineal:[10,'Nur Lineale und Tische.','Das Lineal fest auf den Tisch drücken. Kürzeres freies Ende: schnellere Schwingung, höherer Ton.'],
+ flaschenorgel:[15,'Gleiche Glasflaschen sammeln, Wasser vorher einfüllen.','Fachlicher Hinweis: Beim Anschlagen klingt die Flasche mit mehr Wasser tiefer. Beim Darüberblasen klingt sie mit mehr Wasser höher, weil dann die Luftsäule schwingt. Beides ist richtig.'],
+ reis:[10,'Schüsseln mit Frischhaltefolie bespannen.','Die Folie muss straff gespannt sein. Den Topf nahe an die Schüssel halten, aber nicht berühren.'],
+ federdehnen:[25,'Stativ, Federn und Gewichtsstücke aus der Sammlung. Ersatz: Säckchen mit abgewogenen Münzen.','50 g entsprechen genauer 0,49 N, für die Schule reicht 0,5 N. Die Feder nicht überdehnen, sonst bleibt sie länger.'],
+ schwimmtest:[15,'Große Schüssel mit Wasser, Gegenstände je Gruppe.','Radiergummis sind verschieden: Manche schwimmen, manche sinken. Das kurz besprechen, es hängt vom Material ab.'],
+ ei:[15,'Rohe Eier, Salz, hohe Gläser.','Ein altes Ei schwimmt schon in Leitungswasser: Eier vorher testen. Das Salz immer ganz auflösen, es braucht meist mehrere gehäufte Esslöffel.'],
+ knetboot:[15,'Knetmasse je Kind, Schüsseln mit Wasser.','Das Boot braucht einen dünnen Boden und einen hohen Rand. Dicke Böden gehen unter.'],
+ reibung:[25,'Holzklotz mit Haken, Kraftmesser bis 5 N aus der Sammlung.','Am Anfang braucht man mehr Kraft als beim gleichmäßigen Weiterziehen (Haftreibung ist größer als Gleitreibung). Gleichmäßig ziehen ist schwer: mehrmals messen.'],
+ linealwippe:[20,'Gleiche Münzen (zum Beispiel 1-Cent) und Lineale.','Das Lineal muss ohne Münzen waagrecht liegen. Den Abstand immer von der Mitte (15-cm-Marke) aus messen.'],
+ dichteturm:[20,'Honig, Spülmittel, Öl, gefärbtes Wasser. Gleich viel von jeder Flüssigkeit.','Ganz langsam über einen Löffelrücken eingießen. Reihenfolge von unten: Honig, Spülmittel, Wasser, Öl. Nach dem Versuch in den Restmüll, nicht in den Ausguss (Öl).'],
+ dichtestein:[20,'Steine, die in den Messzylinder passen. Waage und Messzylinder aus der Sammlung.','Beim Ablesen auf Augenhöhe des Wasserspiegels. Der Stein muss ganz unter Wasser sein.'],
+ mondlampe:[20,'Lampe ohne Schirm (nackte Glühbirne oder LED-Birne in einer Fassung). Raum vollständig abdunkeln.','Die Kugel etwas über den Kopf halten, sonst liegt sie im Schatten des Kopfes. Das wäre eine Mondfinsternis.'],
+ globus:[20,'Globus, Taschenlampe, Raum abdunkeln.','Von oben auf den Nordpol gesehen dreht sich die Erde gegen den Uhrzeigersinn. Das vorher am Globus zeigen.'],
+ schraeg:[15,'Taschenlampen, kariertes Papier, Bücher.','Der Abstand der Lampe zum Papier muss gleich bleiben. Beim schrägen Licht ist der Fleck größer und dunkler.'],
+ schattenstab:[15,'Nur an einem Sonnentag. Über den Vormittag verteilt, jede Stunde kurz messen.','Der Karton darf sich nicht verschieben: mit Steinen beschweren oder ankleben. Um die Mittagszeit ist der Schatten am kürzesten.'],
+ pendel:[15,'Schnur und schwere Schraubenmutter. Stativ oder Türrahmen.','Die Kugel nur loslassen, nicht anstoßen. Sie kommt nie höher als die Starthöhe, mit der Zeit immer weniger hoch (Reibung).'],
+ ballhuepf:[20,'Verschiedene Bälle, Maßband an die Wand kleben.','Zeitlupe am Handy hilft beim Ablesen. Immer aus genau 1 m loslassen, nicht werfen.'],
+ kurbel:[15,'Kurbeltaschenlampen gibt es günstig im Handel. Alternativ Fahrrad mit Dynamo.','Mit eingeschalteter Lampe dreht sich die Kurbel merklich schwerer: Das zeigt, dass elektrische Energie aus Bewegungsenergie entsteht.'],
+ verdunstung:[15,'Zwei gleiche Thermometer, Wasser mit Zimmertemperatur.','Der Unterschied beträgt meist einige Grad. Mit Zufächeln wird er größer.'],
+ eisangeln:[10,'Eiswürfel in kaltem Wasser, Salz, Baumwollfaden.','Den Faden etwas anfeuchten. Das Salz schmilzt das Eis an, das Schmelzwasser friert um den Faden wieder fest. Nicht zu viel Salz nehmen.'],
+ muetze:[30,'Warmes Wasser von der Lehrkraft. Zwischen den Messungen eine andere Aufgabe geben.','Alle Gläser gleich voll. Mit Deckel oder Karton oben werden die Unterschiede deutlicher.'],
+ salzeis:[20,'Gleich große Eiswürfel, Teller, Salz, Zucker, Sand.','Salz wirkt am schnellsten, Zucker langsamer, Sand kaum.'],
+ schneevol:[15,'Schnee zu Stundenbeginn holen, Schmelzen dauert etwa eine Stunde. Ersatz: zerstoßenes Eis.','Den Schnee nicht zusammendrücken. Aus einem vollen Becher lockerem Neuschnee wird meist nur etwa ein Zehntel Wasser.'],
+ speckhand:[15,'Gefrierbeutel, Kokosfett oder Schmalz, Schüssel mit Eiswasser.','Die Beutel müssen dicht sein. Nach spätestens einer Minute Hände heraus.'],
+ oberflaeche:[20,'Gleiches Volumen abmessen, warmes Wasser von der Lehrkraft.','Das Wasser auf dem flachen Teller kühlt deutlich schneller ab.'],
+ kuscheln:[20,'Kleine Flaschen (0,25 l), warmes Wasser von der Lehrkraft.','Die Flaschen müssen eng aneinander stehen. Gemessen wird in einer Flasche, die in der Gruppe steht.'],
+ genau:[20,'Maßbänder und Lineale je Gruppe.','Die Ergebnisse mit Handspanne und Fuß weichen stark voneinander ab: genau deshalb gibt es festgelegte Einheiten.'],
+ steinvol:[15,'Messzylinder, Wasser, Steine mit Faden.','Auf Augenhöhe des Wasserspiegels ablesen. 1 ml entspricht 1 cm³.']
+};
+/* Planungseinheit -> passende Versuche (für direkte Links aus Planung und Stunden-Cockpit) */
+const XMAP={'optik|Licht und Schatten':['schattentheater'],'optik|Die Lochkamera':['lochkamera'],'optik|Spiegel und Reflexion':['spiegelwinkel'],'optik|Brechung und Linsen':['muenzetaucht'],'optik|Farben und Spektrum':['farbkreisel','regenbogen','cdspek'],
+ 'astro|Tag und Nacht':['globus'],'astro|Warum gibt es Jahreszeiten?':['schraeg','schattenstab'],'astro|Der Mond und seine Phasen':['mondlampe'],
+ 'akustik|Wie entsteht Schall?':['lineal','stimmgabel','reis'],'akustik|Schall braucht einen Träger':['schnurtel','traeger'],
+ 'bew|Wie schnell bin ich?':['wieschnell'],'bew|Beschleunigen und Bremsen':['murmel','rampe','reaktion'],
+ 'kraft|Kräfte messen':['federdehnen'],'kraft|Reibung':['reibung'],'kraft|Der Hebel':['linealwippe'],'kraft|Dichte, Schwimmen und Sinken':['schwimmtest','ei','knetboot'],
+ 'magnet|Was zieht ein Magnet an?':['magtest','durchstoffe'],'magnet|Das Magnetfeld':['feilspaene'],'magnet|Die Erde als Magnet':['kompassbau'],'magnet|Der Elektromagnet':['emagnetbau'],
+ 'strom|Der einfache Stromkreis':['ersterkreis'],'strom|Leiter und Isolatoren, Sicherheit':['pruefer'],'strom|Reihen- und Parallelschaltung':['reiheparallel'],'strom|Elektromotor und Generator':['kurbel'],
+ 'energie|Energie wird umgewandelt':['kurbel'],'energie|Energieerhaltung':['pendel','ballhuepf'],
+ 'waerme|Temperatur messen':['fuehlen','schuesseln','messen'],'waerme|Das Teilchenmodell':['tinte'],'waerme|Wärmeausdehnung':['ballon'],'waerme|Übergänge zwischen den Zuständen':['eis','dose'],'waerme|Wärmeübertragung':['butter','stroemung','schwarzweiss','spirale'],'waerme|Isolieren und Thermoskanne':['mantel'],'waerme|Der Kühlschrank':['verdunstung'],
+ 'wetter|Wetter messen':['regenmesser'],'wetter|Der Wasserkreislauf':['wolke'],'wetter|Wind und Wetterkarte':['schlange'],'wetter|Treibhauseffekt und Klimawandel':['glashaus'],
+ 'kern|Das Atom':['knete'],'kern|Zerfall und Halbwertszeit':['muenzen'],'kern|Strahlenschutz und Anwendungen':['lampe'],'kern|Kernspaltung und Kernkraftwerk':['domino'],
+ 'tiere|Fell, Federn und Fett: So bleibt es warm':['muetze','speckhand'],'tiere|Große Ohren, kleine Ohren: Oberfläche und Verdunstung':['oberflaeche','verdunstung'],'tiere|Kuscheln, Winterschlaf und kalte Füße':['kuscheln'],
+ 'gruen|Strom aus Sonne und Wind':['solarzelle','windrad'],'gruen|Energie sparen und Klimaschutz':['standby'],
+ 'emstr|Strahlung, die wir nicht sehen':['fernbed','herschel'],'emstr|Funk, Handy und Mikrowelle':['faraday'],'emstr|UV-Strahlung und Sonnenschutz':['uvperlen'],
+ 'ionstr|Strahlung ist überall':['nullrate'],'ionstr|Strahlung messen und abschirmen':['kalium'],
+ 'forschung|Wie arbeiten Forschende?':['papierflieger'],'forschung|Forschung erkunden und präsentieren':['cdspek']};
+let GO_EXP=null,GO_CU=null;
+function expRoute(id){const e=EXPS.find(x=>x&&x.id===id);if(!e)return null;const t=e.topic||'waerme',r='ex-'+(t==='akustik'?'schall':t);return READY[r]?r:null}
+/* Material einer Einheit: allgemeine Versuchsliste durch die passenden Versuche ersetzen */
+function unitMats(tid,u){const X=XMAP[tid+'|'+u.t];if(!X)return(u.m||[]).map(id=>({id}));const out=[];let done=false;
+  (u.m||[]).forEach(id=>{if(/^ex-/.test(id)&&id!=='ex-sicher'){if(!done){done=true;X.forEach(x=>{const r=expRoute(x);if(r)out.push({id:r,exp:x})})}}else out.push({id})});
+  if(!done)X.forEach(x=>{const r=expRoute(x);if(r)out.push({id:r,exp:x})});return out}
 const EXP_ORDER=['fernbed','uvperlen','herschel','faraday','nullrate','kalium','solarzelle','windrad','standby','papierflieger','cdspek','messen','fuehlen','schuesseln','ballon','butter','stroemung','spirale','teebeutel','schwarzweiss','mantel','eis','tinte','dose','wolke','regenmesser','glashaus','karte','schlange','muenzen','domino','lampe','knete','nebelkammer','ersterkreis','pruefer','reiheparallel','schalterbau','zitrone','lochkamera','schattentheater','spiegelwinkel','muenzetaucht','regenbogen','farbkreisel','wieschnell','murmel','rampe','reaktion','fallschirm','magtest','feilspaene','kompassbau','durchstoffe','emagnetbau','traeger','schnurtel','stimmgabel','lineal','flaschenorgel','reis','federdehnen','schwimmtest','ei','knetboot','reibung','linealwippe','dichteturm','dichtestein','mondlampe','globus','schraeg','schattenstab','pendel','ballhuepf','kurbel','verdunstung'];
 EXPS.sort((a,b)=>EXP_ORDER.indexOf(a.id)-EXP_ORDER.indexOf(b.id));
 /* =================== JAHRESKREIS: ADVENTKALENDER =================== */
@@ -2606,12 +2721,14 @@ EXPS.push(...MESS_EXPS);
 function lines(n,txt,lh){return Array.from({length:n},(_,i)=>`<div class="ln" style="line-height:${lh||30}px">${i===0&&txt?txt:''}</div>`).join('')}
 function viewExp(m,topic){
   const LIST=[...EXPS.filter(e=>(e.topic||'waerme')===topic),...EXPS.filter(e=>(e.also||[]).includes(topic))];
-  sheetView(m,{id:'ex-'+topic,heading:'Versuchsprotokolle',sub:({wetter:'Wetter und Klima',kern:'Atome und Radioaktivität',gruen:'Von der Kohle zur grünen Energie',emstr:'Elektromagnetische Strahlung',ionstr:'Ionisierende Strahlung',forschung:'Forschen an der Zukunft',strom:'Elektrizität',optik:'Licht und Optik',bew:'Bewegung',magnet:'Magnetismus',akustik:'Schall',kraft:'Kräfte und Dichte',astro:'Sonne, Erde und Mond',energie:'Energie',winter:'Jahreskreis: Winter',mess:'Messen und Einheiten'}[topic]||'Wärmelehre')+' · Experimente',title:LIST[0].t,file:'Versuchsprotokoll',fit:5,
+  const PRE=GO_EXP&&LIST.find(x=>x.id===GO_EXP);GO_EXP=null;
+  const lkBox=id=>{const L=EXP_LK[id];return L?`<b>🧑‍🏫 Für die Lehrkraft</b><div class="note" style="margin:2px 0"><b>Dauer:</b> etwa ${L[0]} Minuten</div><div class="note" style="margin:2px 0"><b>Vorbereitung:</b> ${L[1]}</div><div class="note" style="margin:2px 0"><b>Tipps und Stolpersteine:</b> ${L[2]}</div>`:''};
+  sheetView(m,{id:'ex-'+topic,heading:'Versuchsprotokolle',sub:({wetter:'Wetter und Klima',kern:'Atome und Radioaktivität',gruen:'Von der Kohle zur grünen Energie',emstr:'Elektromagnetische Strahlung',ionstr:'Ionisierende Strahlung',forschung:'Forschen an der Zukunft',strom:'Elektrizität',optik:'Licht und Optik',bew:'Bewegung',magnet:'Magnetismus',akustik:'Schall',kraft:'Kräfte und Dichte',astro:'Sonne, Erde und Mond',energie:'Energie',winter:'Jahreskreis: Winter',mess:'Messen und Einheiten'}[topic]||'Wärmelehre')+' · Experimente',title:(PRE||LIST[0]).t,file:'Versuchsprotokoll',fit:5,
    panel:`<div class="g"><b>Versuch</b><label>Versuch auswählen<select id="o-exp">${LIST.map(e=>`<option value="${e.id}">${esc(e.t)}</option>`).join('')}</select></label>
      <label class="ck"><input type="checkbox" id="o-verm" checked> Vermutung aufschreiben</label>
      <label class="ck"><input type="checkbox" id="o-skizze"> Platz für eine Skizze</label>
      <label class="ck"><input type="checkbox" id="o-satz" checked> Satzanfänge als Hilfe</label>
-     <div class="note">Die Lösung enthält die erwartete Beobachtung und eine Erklärung.</div></div>`,
+     <div class="note">Die Lösung enthält die erwartete Beobachtung und eine Erklärung.</div></div><div class="g" style="border-left:4px solid #e67700;padding-left:10px"><div id="lkbox">${lkBox((PRE||LIST[0]).id)}</div><label class="ck"><input type="checkbox" id="o-lk"> Lehrkraft-Karte als eigene Seite mitdrucken</label></div>`,
    render(o,sol){
     const e=LIST.find(x=>x.id===o.exp)||LIST[0];let nr=0,h='';const F=o._fit||0,LH=F>=3?26:30,RH=[48,40,34,30,27,24][F];
     if(F>=4)h+=`<style>#sheet .sroot{font-size:${F>=5?13:14}px;line-height:1.3}#sheet .task{margin-bottom:${F>=5?8:10}px}</style>`;
@@ -2622,7 +2739,7 @@ function viewExp(m,topic){
     h+=task(++nr,'Durchführung',`<ol>${e.steps.map(x=>`<li style="margin-bottom:${F>=2?1:4}px">${x}</li>`).join('')}</ol>`);
     if(o.skizze||e.skizze)h+=task(++nr,e.skizze?({schlange:'Skizze: Zeichne ein, wie sich die Luft bewegt.',muenzen:'Zeichne die Zerfallskurve: Wurf nach rechts, übrige Münzen nach oben.',ersterkreis:'Zeichne den Schaltplan deines Stromkreises.',lochkamera:'Zeichne den Weg des Lichts von der Kerze durch das Loch auf den Schirm.',schattentheater:'Zeichne Lampen, Figur und die Schattenbereiche.',muenzetaucht:'Zeichne den Weg des Lichts von der Münze zu deinem Auge.',regenbogen:'Male die Farben in der richtigen Reihenfolge.',murmel:'Zeichne das Weg-Zeit-Diagramm deiner Messwerte.',feilspaene:'Zeichne das Muster der Eisenfeilspäne.',kompassbau:'Zeichne deinen Kompass.',reiheparallel:'Zeichne die Schaltpläne der Reihen- und der Parallelschaltung.',schalterbau:'Zeichne den Schaltplan mit deinem Schalter.',domino:'Skizze: Zeichne deine verzweigte Aufstellung.',ei:'Zeichne das Ei in Leitungswasser, in Salzwasser und zwischen den Schichten.',knetboot:'Zeichne die Knetkugel und das Knetboot im Wasser.',linealwippe:'Zeichne deine Wippe im Gleichgewicht mit den Münzen.',dichteturm:'Male die Schichten im Glas und beschrifte sie.',mondlampe:'Zeichne die Kugel in vier Stellungen und male den hellen Teil an.'}[e.id]||'Skizze: Zeichne die Strömung mit Pfeilen ein.'):'Skizze des Versuchsaufbaus',`<div style="height:${Math.min(e.skh||190,[190,140,120,100,85,70][F])}px;border:1.4px solid #000;border-radius:6px"></div>`);
     let beob='';
-    if(e.table){beob+=`<table style="margin-bottom:10px"><thead><tr>${e.table.cols.map(c=>`<th style="text-align:center">${c}</th>`).join('')}</tr></thead><tbody>${e.table.rows.map(rw=>`<tr><td><b>${rw}</b></td>${e.table.cols.slice(1).map(()=>`<td style="height:${e.graph?Math.min(36,RH):RH}px"></td>`).join('')}</tr>`).join('')}</tbody></table>`}
+    if(e.table){beob+=`<table style="margin-bottom:10px"><thead><tr>${e.table.cols.map(c=>`<th style="text-align:center">${c}</th>`).join('')}</tr></thead><tbody>${e.table.rows.map((rw,ri)=>`<tr><td><b>${rw}</b></td>${e.table.cols.slice(1).map((c,ci)=>`<td style="height:${e.graph?Math.min(36,RH):RH}px;text-align:center">${(e.table.fill&&e.table.fill[ri]&&e.table.fill[ri][ci])||''}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
     if(e.graph){let g=`<svg viewBox="0 0 640 240" width="${F>=3?480:640}" height="${F>=3?180:240}" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:inherit">`;
       for(let i=0;i<=16;i++)g+=`<line x1="${70+i*33}" y1="20" x2="${70+i*33}" y2="200" stroke="#bbb" stroke-width=".8"/>`;
       for(let j=0;j<=9;j++)g+=`<line x1="70" y1="${20+j*20}" x2="598" y2="${20+j*20}" stroke="#bbb" stroke-width=".8"/>`;
@@ -2632,7 +2749,10 @@ function viewExp(m,topic){
     beob+=sol?svText(e.sb)+(F>=2?'':lines(1)):lines(F>=2?2:3,o.satz&&e.satz?`<i style="color:#444">${e.satz}</i>`:'',LH);
     h+=task(++nr,'Beobachtung',beob);
     h+=task(++nr,e.tm===false?'Erklärung':'Erklärung mit dem Teilchenmodell',sol?`<div style="color:#c0392b;font-weight:700">${e.se}</div>`:lines(Math.min(e.el||4,F>=1?3:4,F>=4?2:9),'',LH));
+    const L=EXP_LK[e.id];if(o.lk&&L)h+=`<div class="task newpg" style="border:2px solid #e67700;border-radius:12px;padding:14px 20px;font-size:15px;line-height:1.5"><div style="font-size:20px;font-weight:700;margin-bottom:8px">🧑‍🏫 Für die Lehrkraft: ${esc(e.t)}</div><p style="margin:0 0 8px"><b>Dauer:</b> etwa ${L[0]} Minuten</p><p style="margin:0 0 8px"><b>Material je Gruppe:</b> ${e.mat.join(', ')}</p><p style="margin:0 0 8px"><b>Vorbereitung:</b> ${L[1]}</p>${e.safe?`<p style="margin:0 0 8px"><b>Sicherheit:</b> ${e.safe}</p>`:''}<p style="margin:0 0 8px"><b>Tipps und Stolpersteine:</b> ${L[2]}</p><p style="margin:0 0 8px"><b>Erwartete Beobachtung:</b> ${e.sb}</p><p style="margin:0"><b>Erklärung:</b> ${e.se}</p></div>`;
     return h;}});
+  if(PRE&&PRE!==LIST[0]){const se=$('#o-exp');se.value=PRE.id;se.dispatchEvent(new Event('change'))}
+  $('#o-exp').addEventListener('change',()=>{const b=$('#lkbox');if(!b)return;b.innerHTML=lkBox($('#o-exp').value)});
   // Beim Wechsel des Versuchs die Überschrift mitwechseln, solange sie nicht selbst geändert wurde
   $('#o-exp').addEventListener('input',()=>{const t=$('#o-title');if(EXPS.some(x=>x.t===t.value))t.value=LIST.find(x=>x.id===$('#o-exp').value).t});
 }
@@ -3865,7 +3985,7 @@ function viewBaukasten(m){
    <div class="side">
     <div class="state" id="ckstate" style="text-align:left"></div>
     <div class="note" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Bauteil wählen, dann auf eine Linie im Raster klicken</div>
-    <div class="btns" id="tools">${[['wire','Leitung'],['lamp','Lampe'],['switch','Schalter'],['bat','Batterie'],['motor','Motor'],['erase','Radierer']].map(([k,l],i)=>`<button class="b${i===1?' pri':''}" data-tool="${k}">${l}</button>`).join('')}</div>
+    <div class="btns" id="tools">${[['wire','Leitung'],['lamp','Lampe'],['switch','Schalter'],['bat','Batterie'],['motor','Motor'],['erase','Radierer']].map(([k,l],i)=>`<button class="b${i===3?' pri':''}" data-tool="${k}">${l}</button>`).join('')}</div>
     <div class="note">Einen Schalter anklicken öffnet oder schließt ihn. Mit dem Werkzeug „Batterie“ auf eine Batterie klicken dreht sie um.</div>
     <div class="note" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Beispiele laden</div>
     <div class="btns"><button class="b" data-p="einfach">Einfacher Stromkreis</button><button class="b" data-p="reihe">Reihenschaltung</button><button class="b" data-p="parallel">Parallelschaltung</button><button class="b" data-p="kurz">Kurzschluss</button><button class="b" data-p="leer">Alles löschen</button></div>
@@ -3873,7 +3993,7 @@ function viewBaukasten(m){
     <div class="merke"><b>Merke:</b> Eine Lampe leuchtet nur, wenn sie in einem <b>geschlossenen Stromkreis</b> mit der Batterie liegt. Fließt der Strom über eine Leitung an allen Lampen vorbei, ist das ein <b>Kurzschluss</b>.</div>
     <div class="note">Die orangen Punkte zeigen die technische Stromrichtung: vom Pluspol (+) zum Minuspol (−).</div>
    </div></div></div>`;
-  let E=[],tool='lamp',flow=true,alive=true,off=0;const COLS=6,ROWS=5,g=80;
+  let E=[],tool='bat',flow=true,alive=true,off=0;const COLS=6,ROWS=5,g=80;
   const keyE=(a,b)=>[a,b].map(p=>p+'').sort().join('|');
   function draw(){
     const res=solveCircuit(E),bounds=[0,0,COLS-1,ROWS-1];
@@ -6639,9 +6759,10 @@ function viewPlanung(m,tid){
         <tr><td><b>Erarbeitung</b>${Z('etwa 25 min')}</td><td>${u.a}</td></tr>
         <tr><td><b>Sicherung</b>${Z('etwa 10 min')}</td><td>${u.s}</td></tr>
         <tr><td><b>Hausübung, Ausblick</b>${Z('etwa 5 min')}</td><td>${u.h}</td></tr>
-        ${o.mat&&u.m.length?`<tr><td><b>Material</b></td><td>${u.m.map(planLink).filter(Boolean).join(' · ')}</td></tr>`:''}${typeof ahaRow==='function'?ahaRow(tid,u):''}${o.mat&&u.v?`<tr><td><b>Videos</b></td><td>${u.v.map(v=>`🎬 <a href="${v[2]}" target="_blank" rel="noopener">${esc(v[0])}</a> (${esc(v[1])})<br><span style="font-size:11px;color:#555;word-break:break-all">${v[2]}</span>`).join('<br>')}</td></tr>`:''}
+        ${o.mat&&u.m.length?`<tr><td><b>Material</b></td><td>${unitMats(tid,u).map(x=>x.exp?`<span class="plink" data-go="${x.id}" data-exp="${x.exp}">Versuch: ${esc((EXPS.find(e=>e&&e.id===x.exp)||{}).t||'')}</span>`:planLink(x.id)).filter(Boolean).join(' · ')}</td></tr>`:''}${typeof ahaRow==='function'?ahaRow(tid,u):''}${o.mat&&u.v?`<tr><td><b>Videos</b></td><td>${u.v.map(v=>`🎬 <a href="${v[2]}" target="_blank" rel="noopener">${esc(v[0])}</a> (${esc(v[1])})<br><span style="font-size:11px;color:#555;word-break:break-all">${v[2]}</span>`).join('<br>')}</td></tr>`:''}
         ${o.notiz?`<tr><td><b>Notizen</b></td><td>${lines(2)}</td></tr>`:''}</tbody></table></div>`});
     if(!n)h+='<p style="color:#666">Wähle rechts mindestens eine Einheit aus.</p>';
+    {const cl=CU.filter(x=>x.top===tid);if(n&&cl.length&&o.mat)h+=`<div class="task" style="border:1.5px solid #2b8a3e;border-radius:10px;padding:8px 12px;background:#ebfbee;font-size:13.5px"><b>✅ Check-ups zu diesem Thema</b><br><span style="font-size:12.5px">Ein Lernziel anklicken öffnet den Check-up dafür. Im Check-up-Generator kannst du weitere Lernziele dazunehmen (1 bis 4 pro Check-up).</span><ul style="margin:4px 0 0">${cl.map(x=>`<li><span class="plink" data-go="gen-checkup" data-cu="${x.id}">${esc(x.lz)}</span></li>`).join('')}</ul></div>`}
     if(P.hg&&o.hg)h+=P.hg.map((x,i)=>`<div class="task${i?'':' newpg'}" style="margin:0 0 9px;font-size:13.5px;line-height:1.45">${i?'':'<h2 style="font-size:19px;margin:0 0 8px">📚 Hintergrundwissen für die Lehrkraft</h2>'}<b style="font-size:14.5px">${esc(x[0])}</b><br>${esc(x[1])}</div>`).join('');
     if(P.heft&&o.heft)h+=`<div class="task newpg" style="border:2.5px solid #000;border-radius:14px;padding:16px 24px"><div style="font-size:13px;color:#555">📓 Hefteintrag: genau so ins Heft schreiben</div><div style="font-size:24px;font-weight:700;text-decoration:underline;margin:6px 0 12px">${esc(P.name)}</div>${P.heft.map((b,i)=>`<div style="font-size:19px;font-weight:700;margin:14px 0 6px">${i+1}. ${esc(b[0])}</div><ul style="margin:0;padding-left:26px;font-size:17px;line-height:1.6">${b[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<div style="margin-top:16px;border:2px solid #000;border-radius:8px;padding:8px 12px;font-size:17px;line-height:1.5"><b>Merke:</b> ${esc(P.merke)}</div></div>`;
     return h;}});
@@ -11108,6 +11229,7 @@ function viewCheckup(m){
     box.querySelectorAll('button:not(.cuwl)').forEach(b=>b.onclick=e=>{e.stopPropagation();const L=CUEFF[b.dataset.lz],s=+b.dataset.s,C=CUSEL[L.id],pool=s<3?L.b:L.v;let v=C[s];for(let k=0;k<pool.length;k++){v=(v+1)%pool.length;if(s===3||!C.slice(0,3).includes(v))break}set(L.id,s,v)});}
   m.addEventListener('click',e=>{if(e.target&&e.target.id==='o-new')for(const k in CUSEL)delete CUSEL[k]},true);
   m.addEventListener('change',e=>{if(e.target&&(e.target.id==='o-cwl'||e.target.id==='o-spf'))for(const k in CUWL)delete CUWL[k]},true);
+  if(GO_CU){const t=GO_CU;GO_CU=null;let last=null;CU.forEach(x=>{const c=$('#o-lz_'+x.id.replace(/-/g,'_'));if(c){c.checked=x.id===t;if(c.checked)last=c}});if(last){last.dispatchEvent(new Event('change'));last.closest('label').scrollIntoView({block:'center'})}}
 }
 
 /* =================== VERTRETUNGSSTUNDE AUF KNOPFDRUCK =================== */
@@ -11321,7 +11443,7 @@ function viewCockpit(m){
   const STEPS=[['titel','🎯 Ziel'],['ein','💡 Einstieg'],['erarb','🔬 Erarbeitung'],['sich','📌 Sicherung'],['exit','🎟 Exit-Ticket'],['hue','🏠 Hausübung']];
   const P=()=>PLANS[COCK.tid],U=()=>P().units[COCK.ui]||P().units[0],T=()=>TT.find(t=>t.id===COCK.tid);
   function fillUnits(){$('#ckun').innerHTML=P().units.map((u,i)=>`<option value="${i}">${i+1}. ${esc(u.t)}</option>`).join('');$('#ckun').value=COCK.ui}
-  const mats=(ids,filter)=>(ids||[]).filter(id=>READY[id]&&(!filter||filter(READY[id]))).map(id=>{const it=READY[id],ic={sim:'💻',ab:'📄',ex:'🧪',ra:'🧩',plan:'📋'}[it.group]||'•';return `<button class="b" data-mat="${id}" style="font-size:16px;padding:10px 14px">${ic} ${esc(it.t)}</button>`}).join('');
+  const mats=(ids,filter)=>unitMats(COCK.tid,{...U(),m:ids||[]}).filter(x=>READY[x.id]&&(!filter||filter(READY[x.id]))).map(x=>{const it=READY[x.id],ic={sim:'💻',ab:'📄',ex:'🧪',ra:'🧩',plan:'📋'}[it.group]||'•',tt=x.exp?(EXPS.find(e=>e&&e.id===x.exp)||{}).t:it.t;return `<button class="b" data-mat="${x.id}"${x.exp?` data-exp="${x.exp}"`:''} style="font-size:16px;padding:10px 14px">${ic} ${esc(tt)}</button>`}).join('');
   const H=(t,sz=34)=>`<div style="font-size:${sz}px;font-weight:800;line-height:1.2">${t}</div>`;
   function timerHTML(){return `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px;padding:14px 18px;border:2px solid #dee2e6;border-radius:14px"><div id="cktime" style="font-size:64px;font-weight:800;font-variant-numeric:tabular-nums;min-width:200px">${cockFmt(cockLeft())}</div>
      <div style="display:flex;flex-direction:column;gap:8px"><div class="btns" style="margin:0">${[5,10,15,20,25].map(n=>`<button class="b" data-min="${n}">${n} min</button>`).join('')}<button class="b" data-add="60">+1</button><button class="b" data-add="-60">−1</button></div>
@@ -11343,7 +11465,7 @@ function viewCockpit(m){
        <div class="btns" style="margin-top:auto;padding-top:18px"><button class="b pri" id="cksol">${sh?'Antworten verbergen':'Antworten zeigen'}</button><button class="b" id="ckexnew">🎲 Andere Fragen</button><button class="b" data-mat="gen-exit">🖨 Exit-Tickets zum Drucken</button></div>`}
     if(st==='hue')h=`<div style="margin:auto 0;text-align:center"><div style="font-size:18px;color:#868e96">Hausübung</div>${H('🏠 '+esc(u.h||'Keine Hausübung'),38)}<div style="font-size:18px;color:#868e96;margin-top:30px">Danke für die Mitarbeit! 👋</div>${COCK.ui<P().units.length-1?`<div style="margin-top:24px"><button class="b" id="cknextu">Nächste Einheit vorbereiten: ${esc(P().units[COCK.ui+1].t)} →</button></div>`:''}</div>`;
     box.innerHTML=h;
-    box.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>cockOpen(b.dataset.mat));
+    box.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{GO_EXP=b.dataset.exp||null;cockOpen(b.dataset.mat)});
     box.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{COCK.dur=+b.dataset.min*60;COCK.left=COCK.dur;COCK.run=false;render()});
     box.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const d=+b.dataset.add;if(COCK.run)COCK.end+=d*1000;else COCK.left=Math.max(0,COCK.left+d);render()});
     if($('#ckgo'))$('#ckgo').onclick=()=>{if(COCK.run){COCK.left=cockLeft();COCK.run=false}else{if(COCK.left<=0)COCK.left=COCK.dur;COCK.end=Date.now()+COCK.left*1000;COCK.run=true;try{cockAudio=cockAudio||new(window.AudioContext||window.webkitAudioContext)();cockAudio.resume()}catch(e){}}render()};
